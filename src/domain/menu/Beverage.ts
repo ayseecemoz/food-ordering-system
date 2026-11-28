@@ -34,13 +34,7 @@ export class Beverage extends MenuItem {
   }
 
   price(): Money {
-    const calculated =
-      this.basePrice.getAmount() * this.getMultiplier();
-
-    const rounded =
-      Math.floor(calculated * 100 + 0.5) / 100;
-
-    return Money.create(rounded);
+    return this.basePrice.multiply(this.getMultiplier());
   }
 
   ingredientsNeeded(): Map<string, Quantity> {
@@ -61,5 +55,3 @@ export class Beverage extends MenuItem {
     return result;
   }
 }
-
-

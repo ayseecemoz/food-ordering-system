@@ -32,3 +32,13 @@ describe("Money", () => {
     expect(() => first.subtract(second)).toThrow();
   });
 });
+
+  it("should preserve kuruş precision", () => {
+    const money = Money.create(19.99);
+    expect(money.getAmount()).toBe(19.99);
+  });
+
+  it("should multiply money with half-up rounding", () => {
+    const money = Money.create(10.25);
+    expect(money.multiply(1.5).getAmount()).toBe(15.38);
+  });

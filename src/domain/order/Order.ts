@@ -60,12 +60,10 @@ export class Order extends TrackedDocument<OrderStatus> {
   }
 
   getSubtotal(): Money {
-    const total = this.lines.reduce(
-      (sum, line) => sum + line.getSubtotal().getAmount(),
-      0
+    return this.lines.reduce(
+      (total, line) => total.add(line.getSubtotal()),
+      Money.create(0)
     );
-
-    return Money.create(total);
   }
 
   place(): void {
@@ -73,22 +71,22 @@ export class Order extends TrackedDocument<OrderStatus> {
       throw new Error("Cannot place an empty order");
     }
 
-    this.transitionTo("Placed", ["Placed"]);
+    this.transitionTo("Placed", ["Cart"]);
   }
 
   startPreparing(): void {
-    this.transitionTo("Preparing", ["Preparing"]);
+    this.transitionTo("Preparing", ["Placed"]);
   }
 
   sendOnTheWay(): void {
-    this.transitionTo("OnTheWay", ["OnTheWay"]);
+    this.transitionTo("OnTheWay", ["Preparing"]);
   }
 
   deliver(): void {
-    this.transitionTo("Delivered", ["Delivered"]);
+    this.transitionTo("Delivered", ["OnTheWay"]);
   }
 
   cancel(): void {
-    this.transitionTo("Cancelled", ["Cancelled"]);
+    this.transitionTo("Cancelled", ["Cart", "Placed"]);
   }
 }

@@ -7,66 +7,70 @@ import { MemberCampaign } from "../../src/domain/policies/MemberCampaign";
 import { PercentOffAboveThreshold } from "../../src/domain/policies/PercentOffAboveThreshold";
 
 describe("Campaign Policies", () => {
-
   it("should return zero discount with NoCampaign", () => {
     const campaign = new NoCampaign();
 
+    expect(
+      campaign.calculateDiscount([Money.create(500)], true).getAmount()
+    ).toBe(0);
+  });
+
+  it("should give 5 percent discount to members", () => {
+    const campaign = new MemberCampaign();
+
+    expect(
+      campaign.calculateDiscount([Money.create(200)], true).getAmount()
+    ).toBe(10);
+  });
+
+  it("should not give discount to non-members", () => {
+    const campaign = new MemberCampaign();
+
+    expect(
+      campaign.calculateDiscount([Money.create(200)], false).getAmount()
+    ).toBe(0);
+  });
+
+  it("should round member discount half-up", () => {
+    const campaign = new MemberCampaign();
+
+    expect(
+      campaign.calculateDiscount([Money.create(10.10)], true).getAmount()
+    ).toBe(0.51);
+  });
+
+  it("should calculate member discount separately for each order line", () => {
+    const campaign = new MemberCampaign();
+
     const discount = campaign.calculateDiscount(
-      Money.create(100),
+      [Money.create(10.10), Money.create(20.20)],
       true
     );
 
-    expect(discount.getAmount()).toBe(0);
+    expect(discount.getAmount()).toBe(1.52);
   });
 
-  it("should give discount to members", () => {
-    const campaign = new MemberCampaign(10);
+  it("should apply 10 percent discount at 400 TL", () => {
+    const campaign = new PercentOffAboveThreshold();
 
-    const discount = campaign.calculateDiscount(
-      Money.create(200),
-      true
-    );
-
-    expect(discount.getAmount()).toBe(20);
+    expect(
+      campaign.calculateDiscount([Money.create(400)], false).getAmount()
+    ).toBe(40);
   });
 
-  it("should not give member discount to non-members", () => {
-    const campaign = new MemberCampaign(10);
+  it("should apply 10 percent discount above 400 TL", () => {
+    const campaign = new PercentOffAboveThreshold();
 
-    const discount = campaign.calculateDiscount(
-      Money.create(200),
-      false
-    );
-
-    expect(discount.getAmount()).toBe(0);
+    expect(
+      campaign.calculateDiscount([Money.create(500)], false).getAmount()
+    ).toBe(50);
   });
 
-  it("should apply discount above threshold", () => {
-    const campaign = new PercentOffAboveThreshold(
-      Money.create(100),
-      20
-    );
+  it("should not apply discount below 400 TL", () => {
+    const campaign = new PercentOffAboveThreshold();
 
-    const discount = campaign.calculateDiscount(
-      Money.create(200),
-      false
-    );
-
-    expect(discount.getAmount()).toBe(40);
+    expect(
+      campaign.calculateDiscount([Money.create(399.99)], false).getAmount()
+    ).toBe(0);
   });
-
-  it("should not apply discount below threshold", () => {
-    const campaign = new PercentOffAboveThreshold(
-      Money.create(100),
-      20
-    );
-
-    const discount = campaign.calculateDiscount(
-      Money.create(80),
-      false
-    );
-
-    expect(discount.getAmount()).toBe(0);
-  });
-
 });

@@ -2,5 +2,8 @@
 import { Money } from "../value-objects/Money";
 
 export interface CampaignPolicy {
-  calculateDiscount(subtotal: Money, isMember: boolean): Money;
+  calculateDiscount(
+    lineSubtotals: readonly Money[],
+    isMember: boolean
+  ): Money;
 }

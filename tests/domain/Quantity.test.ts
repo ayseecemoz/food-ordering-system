@@ -1,3 +1,4 @@
+
 import { describe, it, expect } from "vitest";
 import { Quantity } from "../../src/domain/value-objects/Quantity";
 
@@ -8,28 +9,33 @@ describe("Quantity", () => {
     expect(quantity.getUnit()).toBe("g");
   });
 
-  it("should reject negative amounts", () => {
-    expect(() => Quantity.create(-10, "g")).toThrow();
+  it("should reject negative quantities", () => {
+    expect(() => Quantity.create(-10, "g")).toThrow("Invalid quantity amount");
+  });
+
+  it("should reject decimal quantities", () => {
+    expect(() => Quantity.create(1.5, "g")).toThrow("Invalid quantity amount");
+  });
+
+  it("should reject invalid units", () => {
+    expect(() => Quantity.create(100, "kg" as "g")).toThrow("Invalid quantity unit");
   });
 
   it("should add quantities with the same unit", () => {
-    const first = Quantity.create(100, "g");
-    const second = Quantity.create(50, "g");
-
-    expect(first.add(second).getAmount()).toBe(150);
+    const result = Quantity.create(100, "g").add(Quantity.create(50, "g"));
+    expect(result.getAmount()).toBe(150);
   });
 
-  it("should reject addition with different units", () => {
-    const first = Quantity.create(100, "g");
-    const second = Quantity.create(50, "ml");
-
-    expect(() => first.add(second)).toThrow();
+  it("should reject adding quantities with different units", () => {
+    expect(() => Quantity.create(100, "g").add(Quantity.create(50, "ml"))).toThrow("Unit mismatch");
   });
 
-  it("should reject subtraction with insufficient quantity", () => {
-    const first = Quantity.create(20, "g");
-    const second = Quantity.create(50, "g");
+  it("should subtract quantities with the same unit", () => {
+    const result = Quantity.create(100, "g").subtract(Quantity.create(40, "g"));
+    expect(result.getAmount()).toBe(60);
+  });
 
-    expect(() => first.subtract(second)).toThrow();
+  it("should reject subtraction when quantity is insufficient", () => {
+    expect(() => Quantity.create(30, "g").subtract(Quantity.create(50, "g"))).toThrow("Insufficient quantity");
   });
 });

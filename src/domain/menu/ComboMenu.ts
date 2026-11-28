@@ -15,20 +15,17 @@ export class ComboMenu extends MenuItem {
     if (items.length < 2) {
       throw new Error("A combo must contain at least two items");
     }
+
+    this.items = [...items];
   }
 
   price(): Money {
     const total = this.items.reduce(
-      (sum, item) => sum + item.price().getAmount(),
-      0
+      (sum, item) => sum.add(item.price()),
+      Money.create(0)
     );
 
-    const discounted = total * 0.85;
-
-    const rounded =
-      Math.floor(discounted * 100 + 0.5) / 100;
-
-    return Money.create(rounded);
+    return total.multiply(0.85);
   }
 
   ingredientsNeeded(): Map<string, Quantity> {

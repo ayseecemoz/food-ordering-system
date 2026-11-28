@@ -1,0 +1,238 @@
+
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "16px"}}}%%
+classDiagram
+direction TB
+
+class Money {
+  -readonly number minorUnits
+  -Money(minorUnits: number)
+  +create(amount: number)$ Money
+  +getAmount() number
+  +add(other: Money) Money
+  +subtract(other: Money) Money
+  +multiply(factor: number) Money
+  +isLessThan(other: Money) boolean
+}
+
+class Quantity {
+  -readonly number amount
+  -readonly Unit unit
+  -Quantity(amount: number, unit: Unit)
+  +create(amount: number, unit: Unit)$ Quantity
+  +getAmount() number
+  +getUnit() Unit
+  +add(other: Quantity) Quantity
+  +subtract(other: Quantity) Quantity
+}
+
+class Unit {
+  <<type alias>>
+  g
+  ml
+  pcs
+}
+
+class MenuItem {
+  <<abstract>>
+  +readonly string code
+  +readonly string name
+  +readonly string category
+  +price() Money*
+  +ingredientsNeeded() Map~string, Quantity~*
+}
+
+class Dish {
+  -readonly Money dishPrice
+  -readonly Recipe recipe
+  +Dish(code, name, category, dishPrice, recipe)
+  +price() Money
+  +ingredientsNeeded() Map~string, Quantity~
+}
+
+class Beverage {
+  -readonly Money basePrice
+  -readonly Recipe recipe
+  -readonly BeverageSize size
+  +Beverage(code, name, category, basePrice, recipe, size)
+  -getMultiplier() number
+  -roundHalfUp(value) number
+  +price() Money
+  +ingredientsNeeded() Map~string, Quantity~
+}
+
+class BeverageSize {
+  <<type alias>>
+  S
+  M
+  L
+}
+
+class ComboMenu {
+  -readonly MenuItem[] items
+  +ComboMenu(code, name, category, items)
+  +price() Money
+  +ingredientsNeeded() Map~string, Quantity~
+}
+
+class Recipe {
+  -readonly Map~string, Quantity~ ingredients
+  +Recipe(ingredients)
+  +getIngredients() Map~string, Quantity~
+  +ingredientsNeeded() Map~string, Quantity~
+}
+
+class CampaignPolicy {
+  <<interface>>
+  +calculateDiscount(lineSubtotals, isMember) Money
+}
+
+class NoCampaign {
+  +calculateDiscount(lineSubtotals, isMember) Money
+}
+
+class MemberCampaign {
+  -readonly number percentage
+  +MemberCampaign(percentage)
+  +calculateDiscount(lineSubtotals, isMember) Money
+}
+
+class PercentOffAboveThreshold {
+  -readonly Money threshold
+  -readonly number percentage
+  +PercentOffAboveThreshold(threshold, percentage)
+  +calculateDiscount(lineSubtotals, isMember) Money
+}
+
+class TrackedDocument {
+  <<abstract>>
+  -TStatus currentStatus
+  -StatusHistory~TStatus~[] statusHistory
+  +readonly string number
+  +readonly Date date
+  +getStatus() TStatus
+  +getStatusHistory() StatusHistory~TStatus~[]
+  #transitionTo(nextStatus, allowedPreviousStatuses) void
+}
+
+class StatusHistory {
+  <<interface>>
+  +TStatus status
+  +Date date
+}
+
+class Order {
+  -OrderLine[] lines
+  -readonly string customerId
+  +Order(number, customerId)
+  +getCustomerId() string
+  +getLines() OrderLine[]
+  +addItem(line) void
+  +removeItem(code) void
+  +getSubtotal() Money
+  +place() void
+  +startPreparing() void
+  +sendOnTheWay() void
+  +deliver() void
+  +cancel() void
+}
+
+class OrderLine {
+  -number quantity
+  +readonly MenuItem menuItem
+  +OrderLine(menuItem, quantity)
+  +getQuantity() number
+  +getMenuItem() MenuItem
+  +getSubtotal() Money
+  +increaseQuantity(amount) void
+  +decreaseQuantity(amount) void
+}
+
+class OrderStatus {
+  <<type alias>>
+  Cart
+  Placed
+  Preparing
+  OnTheWay
+  Delivered
+  Cancelled
+}
+
+class Ingredient {
+  +readonly string code
+  +readonly string name
+  +readonly Unit unit
+  +readonly Quantity reorderLevel
+  +readonly boolean prepared
+  +Ingredient(code, name, unit, reorderLevel, prepared)
+}
+
+class KitchenStock {
+  -Quantity onHand
+  -Quantity reserved
+  -StockRecord[] history
+  +readonly Ingredient ingredient
+  +KitchenStock(ingredient, openingStock)
+  +getOnHand() Quantity
+  +getReserved() Quantity
+  +getAvailable() Quantity
+  +getHistory() StockRecord[]
+  -checkUnit(quantity) void
+  +receipt(quantity) void
+  +usage(quantity, reason) void
+  +reserve(quantity) void
+  +releaseReservation(quantity) void
+  +consumeReserved(quantity) void
+  +countAdjustment(countedQuantity, reason) void
+  -addRecord(kind, quantity, reason) void
+}
+
+class StockRecord {
+  <<interface>>
+  +Date date
+  +StockRecordKind kind
+  +Quantity quantity
+  +Quantity resultingBalance
+  +string reason (optional)
+}
+class StockRecordKind {
+  <<type alias>>
+  Receipt
+  Usage
+  CountAdjustment
+}
+
+MenuItem <|-- Dish
+MenuItem <|-- Beverage
+MenuItem <|-- ComboMenu
+
+CampaignPolicy <|.. NoCampaign
+CampaignPolicy <|.. MemberCampaign
+CampaignPolicy <|.. PercentOffAboveThreshold
+
+TrackedDocument <|-- Order
+
+TrackedDocument *-- StatusHistory : stores history
+Order *-- OrderLine : contains
+OrderLine --> MenuItem : references
+ComboMenu "1" --> "2..*" MenuItem : contains
+
+Dish --> Recipe : uses
+Beverage --> Recipe : uses
+Recipe *-- Quantity : stores ingredients
+
+KitchenStock --> Ingredient : manages
+KitchenStock *-- StockRecord : records movements
+KitchenStock --> Quantity : tracks stock
+Ingredient --> Quantity : reorder level
+
+Quantity ..> Unit : uses
+Beverage ..> BeverageSize : uses
+Order ..> OrderStatus : uses
+StockRecord ..> StockRecordKind : uses
+
+Dish ..> Money : uses
+Beverage ..> Money : uses
+ComboMenu ..> Money : uses
+OrderLine ..> Money : uses
+Order ..> Money : uses
+CampaignPolicy ..> Money : uses

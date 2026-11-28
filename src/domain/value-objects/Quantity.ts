@@ -8,7 +8,7 @@ export class Quantity {
   ) {}
 
   static create(amount: number, unit: Unit): Quantity {
-    if (!Number.isFinite(amount) || amount < 0) {
+    if (!Number.isInteger(amount) || amount < 0) {
       throw new Error("Invalid quantity amount");
     }
 
@@ -47,4 +47,3 @@ export class Quantity {
     return Quantity.create(this.amount - other.amount, this.unit);
   }
 }
-

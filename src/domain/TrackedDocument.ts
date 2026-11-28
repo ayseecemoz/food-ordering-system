@@ -6,7 +6,6 @@ export interface StatusHistory<TStatus extends string> {
 
 export abstract class TrackedDocument<TStatus extends string> {
   private currentStatus: TStatus;
-
   private statusHistory: StatusHistory<TStatus>[];
 
   constructor(
@@ -37,9 +36,9 @@ export abstract class TrackedDocument<TStatus extends string> {
 
   protected transitionTo(
     nextStatus: TStatus,
-    allowedTransitions: readonly TStatus[]
+    allowedPreviousStatuses: readonly TStatus[]
   ): void {
-    if (!allowedTransitions.includes(nextStatus)) {
+    if (!allowedPreviousStatuses.includes(this.currentStatus)) {
       throw new Error(
         `Invalid transition from ${this.currentStatus} to ${nextStatus}`
       );
