@@ -30,7 +30,6 @@ describe("Order", () => {
 
   it("should start as Cart", () => {
     const order = new Order("ORD001", "C001");
-
     expect(order.getStatus()).toBe("Cart");
   });
 
@@ -102,7 +101,7 @@ describe("Order", () => {
     order.startPreparing();
 
     expect(
-      order.getStatusHistory().map((entry) => entry.status)
+      order.getStatusHistory().map(entry => entry.status)
     ).toEqual(["Cart", "Placed", "Preparing"]);
   });
 
@@ -178,5 +177,26 @@ describe("Order", () => {
 
     expect(order.getStatus()).toBe("Placed");
     expect(order.getStatusHistory()).toEqual(historyBefore);
+  });
+
+  it("should protect internal status history from external modifications", () => {
+    const order = new Order("ORD001", "C001");
+
+    const history = order.getStatusHistory();
+    const originalTimestamp = history[0]!.date.getTime();
+
+    history[0]!.status = "Delivered";
+    history[0]!.date.setTime(0);
+
+    history.push({
+      status: "Cancelled",
+      date: new Date()
+    });
+
+    const actualHistory = order.getStatusHistory();
+
+    expect(actualHistory).toHaveLength(1);
+    expect(actualHistory[0]!.status).toBe("Cart");
+    expect(actualHistory[0]!.date.getTime()).toBe(originalTimestamp);
   });
 });
