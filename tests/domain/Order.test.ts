@@ -172,11 +172,19 @@ describe("Order", () => {
     order.place();
 
     const historyBefore = order.getStatusHistory();
+    const previousEventTimestamp =
+      historyBefore[historyBefore.length - 1]!.date.getTime();
 
     expect(() => order.deliver()).toThrow();
 
+    const historyAfter = order.getStatusHistory();
+
     expect(order.getStatus()).toBe("Placed");
-    expect(order.getStatusHistory()).toEqual(historyBefore);
+    expect(historyAfter).toHaveLength(historyBefore.length);
+    expect(historyAfter).toEqual(historyBefore);
+    expect(
+      historyAfter[historyAfter.length - 1]!.date.getTime()
+    ).toBe(previousEventTimestamp);
   });
 
   it("should protect internal status history from external modifications", () => {
