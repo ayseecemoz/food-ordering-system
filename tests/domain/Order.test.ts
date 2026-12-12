@@ -187,6 +187,32 @@ describe("Order", () => {
     ).toBe(previousEventTimestamp);
   });
 
+  it("should record only the valid transition after an invalid transition", () => {
+    const order = new Order("ORD002", "C001");
+    order.addItem(createLine());
+
+    order.place();
+
+    const historyBefore = order.getStatusHistory();
+    const historyLengthBefore = historyBefore.length;
+
+    // Invalid transition
+    expect(() => order.deliver()).toThrow();
+
+    // Valid transition on the same order
+    order.startPreparing();
+
+    const historyAfter = order.getStatusHistory();
+
+    expect(order.getStatus()).toBe("Preparing");
+    expect(historyAfter).toHaveLength(historyLengthBefore + 1);
+    expect(historyAfter[historyAfter.length - 1]!.status).toBe("Preparing");
+
+    expect(
+      historyAfter.filter((event) => event.status === "Preparing")
+    ).toHaveLength(1);
+  });
+
   it("should protect internal status history from external modifications", () => {
     const order = new Order("ORD001", "C001");
 
