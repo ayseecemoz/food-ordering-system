@@ -1,0 +1,93 @@
+
+<ion-header class="stock-header">
+  <ion-toolbar>
+    <div class="stock-brand">
+      <div>
+        <h1>lezzet durağı</h1>
+        <p>Kitchen Management</p>
+      </div>
+      <span class="stock-icon">📦</span>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="stock-content">
+  <main class="stock-container">
+    <section class="stock-welcome">
+      <span>INVENTORY MANAGEMENT</span>
+      <h2>Kitchen Stock</h2>
+      <p>Monitor your ingredients and available quantities.</p>
+    </section>
+
+    @if (isLoading) {
+      <p class="empty-message">Loading kitchen stock...</p>
+    } @else if (errorMessage) {
+      <p class="empty-message">{{ errorMessage }}</p>
+    } @else if (stocks.length === 0) {
+      <p class="empty-message">No stock records available.</p>
+    } @else {
+      <section class="stock-summary">
+        <div>
+          <strong>{{ stocks.length }}</strong>
+          <span>Ingredients</span>
+        </div>
+        <div>
+          <strong>{{ lowStockCount }}</strong>
+          <span>Low Stock</span>
+        </div>
+      </section>
+
+      <section class="stock-list">
+        @for (stock of stocks; track stock.ingredient.code) {
+          <article class="stock-card">
+            <div class="stock-card-top">
+              <div>
+                <span class="stock-code">{{ stock.ingredient.code }}</span>
+                <h3>{{ stock.ingredient.name }}</h3>
+              </div>
+
+              @if (isLowStock(stock)) {
+                <ion-badge class="stock-status low-stock">
+                  Low Stock
+                </ion-badge>
+              } @else {
+                <ion-badge class="stock-status">
+                  Available
+                </ion-badge>
+              }
+            </div>
+
+            <div class="stock-values">
+              <div>
+                <span>On Hand</span>
+                <strong>
+                  {{ stock.getOnHand().getAmount() }} {{ stock.ingredient.unit }}
+                </strong>
+              </div>
+
+              <div>
+                <span>Reserved</span>
+                <strong>
+                  {{ stock.getReserved().getAmount() }} {{ stock.ingredient.unit }}
+                </strong>
+              </div>
+
+              <div>
+                <span>Available</span>
+                <strong>
+                  {{ stock.getAvailable().getAmount() }} {{ stock.ingredient.unit }}
+                </strong>
+              </div>
+            </div>
+
+            <div class="reorder-info">
+              Reorder level:
+              {{ stock.ingredient.reorderLevel.getAmount() }}
+              {{ stock.ingredient.unit }}
+            </div>
+          </article>
+        }
+      </section>
+    }
+  </main>
+</ion-content>
