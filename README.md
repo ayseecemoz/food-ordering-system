@@ -21,6 +21,8 @@ This project models the core domain of a food ordering application. It includes 
 - TypeScript
 - Vitest
 - Node.js
+- Ionic 9
+- Angular Standalone
 - Mermaid (UML Class Diagram)
 
 ## Tests
@@ -52,3 +54,64 @@ The Mermaid source files are available at:
 ## Milestone 1
 
 This repository contains the domain layer, value objects, core class hierarchy, campaign policy implementations, and domain tests for Milestone 1.
+
+## Architecture
+
+The application follows a layered architecture:
+
+- **Domain Layer:** Core business entities, value objects, and business rules.
+- **Application Layer:** Repository abstractions and use cases.
+- **Infrastructure Layer:** In-memory repository implementations and seed data.
+- **Presentation Layer:** Ionic 9 and Angular standalone user interface.
+
+## Milestone 2 — Features
+
+### F1 — Menu Screen
+
+- Displays menu items, categories, codes, and prices.
+- Loads menu data through the `GetMenuItems` use case.
+
+### F2 — Kitchen Stock Screen
+
+- Displays kitchen ingredients and stock quantities.
+- Shows available stock and low-stock information.
+- Loads stock data through the `GetKitchenStocks` use case.
+
+## Repository Implementations
+
+- `InMemoryMenuRepository`
+- `InMemoryKitchenStockRepository`
+
+Both implement repository interfaces defined in the Application Layer.
+
+## Running the Application
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the application:
+
+```bash
+npm start
+```
+
+## Build and Tests
+
+Run tests:
+
+```bash
+npm test
+```
+
+Build the application:
+
+```bash
+npm run build
+```
+
+## Milestone 2 Summary
+
+Milestone 2 introduces the Application and Infrastructure Layers, two repository implementations, and the F1 Menu and F2 Kitchen Stock screens.
