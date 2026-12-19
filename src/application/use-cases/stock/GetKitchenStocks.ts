@@ -1,13 +1,12 @@
-
-import { KitchenStock } from "../../../domain/stock/KitchenStock";
-import { KitchenStockRepository } from "../../repositories/KitchenStockRepository";
+import type { KitchenStock } from '../../../domain/stock/KitchenStock';
+import type { KitchenStockRepository } from '../../repositories/KitchenStockRepository';
 
 export class GetKitchenStocks {
-  constructor(
-    private readonly stockRepository: KitchenStockRepository
-  ) {}
+  constructor(private readonly stockRepository: KitchenStockRepository) {}
 
   async execute(): Promise<KitchenStock[]> {
-    return this.stockRepository.findAll();
+    const stocks = await this.stockRepository.findAll();
+
+    return stocks.sort((a, b) => a.ingredient.code.localeCompare(b.ingredient.code));
   }
 }

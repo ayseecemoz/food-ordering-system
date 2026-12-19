@@ -1,0 +1,11 @@
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "16px"}}}%%
+flowchart TB
+  PRES["<b>Presentation layer</b> (src/app)<br/>Ionic + Angular pages: Dashboard, Menu, Orders, Stock, Prep<br/>NavComponent, format helpers, di (composeApp, tokens)"]
+  APP["<b>Application layer</b> (src/application)<br/>use-cases: menu, stock, orders, prep, dashboard<br/>Repository&lt;T, Id&gt; interfaces, StockRequirements, CampaignRegistry, AppServices"]
+  DOM["<b>Domain layer</b> (src/domain)<br/>menu: MenuItem, Dish, Beverage, ComboMenu, Recipe<br/>order: Order, OrderLine | stock: Ingredient, KitchenStock | prep: PrepRecipe, PrepBatch<br/>policies: CampaignPolicy + 3 campaigns | value objects, DomainError, Clock, TrackedDocument"]
+  INF["<b>Infrastructure layer</b> (src/infrastructure)<br/>InMemoryRepository, BrowserStorageRepository, KeyValueStorage<br/>seed data: menu, stock, prep recipes"]
+  PRES -->|calls use cases| APP
+  PRES -->|wires at startup| INF
+  APP -->|uses| DOM
+  INF -->|implements repository interfaces| APP
+  INF -->|rebuilds domain objects| DOM

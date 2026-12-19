@@ -1,36 +1,13 @@
-import { Ingredient } from "../../domain/stock/Ingredients";
-import { KitchenStock } from "../../domain/stock/KitchenStock";
-import { KitchenStockRepository } from "../../application/repositories/KitchenStockRepository";
+import type { KitchenStockRepository } from '../../application/repositories/KitchenStockRepository';
+import type { KitchenStock } from '../../domain/stock/KitchenStock';
+
+import { InMemoryRepository } from './InMemoryRepository';
 
 export class InMemoryKitchenStockRepository
+  extends InMemoryRepository<KitchenStock, string>
   implements KitchenStockRepository
 {
-  private stocks: KitchenStock[] = [];
-
-  async findAll(): Promise<KitchenStock[]> {
-    return [...this.stocks];
-  }
-
-  async findByIngredient(
-    ingredient: Ingredient
-  ): Promise<KitchenStock | null> {
-    return (
-      this.stocks.find(
-        (stock) => stock.ingredient.code === ingredient.code
-      ) ?? null
-    );
-  }
-
-  async save(stock: KitchenStock): Promise<void> {
-    const existingIndex = this.stocks.findIndex(
-      (existing) => existing.ingredient.code === stock.ingredient.code
-    );
-
-    if (existingIndex >= 0) {
-      this.stocks[existingIndex] = stock;
-      return;
-    }
-
-    this.stocks.push(stock);
+  constructor() {
+    super((stock) => stock.ingredient.code);
   }
 }

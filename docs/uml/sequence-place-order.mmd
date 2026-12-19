@@ -1,0 +1,43 @@
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "15px"}}}%%
+sequenceDiagram
+autonumber
+actor Customer
+participant UI as OrdersPage
+participant Quote as QuoteOrder
+participant Place as PlaceOrder
+participant Builder as OrderBuilder
+participant Order
+participant Campaign as CampaignPolicy
+participant StockRepo as KitchenStockRepository
+participant Stock as KitchenStock
+participant OrderRepo as OrderRepository
+
+Customer->>UI: choose items, address, campaign
+UI->>Quote: execute(request)
+Quote->>Builder: build(request, requireAddress=false)
+Builder-->>Quote: Order (Cart) + CampaignPolicy
+Quote->>Order: quote(campaign, isMember)
+Order->>Campaign: calculateDiscount(lineSubtotals, isMember)
+Campaign-->>Order: discount
+Quote->>StockRepo: findById(each ingredient)
+Quote-->>UI: subtotal, discount, total, ingredient checks
+Customer->>UI: Place order
+UI->>Place: execute(request)
+Place->>Builder: build(request)
+Builder-->>Place: Order (Cart)
+Place->>StockRepo: findById(each ingredient)
+StockRepo-->>Place: KitchenStock[]
+Note over Place: check ALL ingredients first, so a failure never leaves a half reservation
+alt not enough stock
+  Place-->>UI: InsufficientStockError
+else enough stock
+  Place->>Order: place(campaign, isMember)
+  Order->>Order: transitionTo(Placed) + status history (Clock)
+  loop every ingredient
+    Place->>Stock: reserve(quantity)
+  end
+  Place->>StockRepo: save(stock)
+  Place->>OrderRepo: save(order)
+  Place-->>UI: Order (Placed)
+end
+UI-->>Customer: order number and status

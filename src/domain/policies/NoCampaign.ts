@@ -1,11 +1,11 @@
-import { CampaignPolicy } from "./CampaignPolicy";
-import { Money } from "../value-objects/Money";
+import { Money } from '../value-objects/Money';
+
+import type { CampaignPolicy } from './CampaignPolicy';
 
 export class NoCampaign implements CampaignPolicy {
-  calculateDiscount(
-    lineSubtotals: readonly Money[],
-    isMember: boolean
-  ): Money {
+  readonly name = 'No campaign';
+
+  calculateDiscount(_lineSubtotals: readonly Money[], _isMember: boolean): Money {
     return Money.create(0);
   }
 }

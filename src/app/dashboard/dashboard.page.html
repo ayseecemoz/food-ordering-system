@@ -1,0 +1,75 @@
+<ion-header class="page-header">
+  <ion-toolbar>
+    <div class="page-brand">
+      <div>
+        <h1>lezzet durağı</h1>
+        <p>Restaurant overview</p>
+      </div>
+      <span aria-hidden="true">📊</span>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content">
+  <main class="page">
+    <span class="eyebrow">F5 · Dashboard</span>
+    <h2>Today at a glance</h2>
+    <p class="lead">Data is saved in your browser and survives a page refresh.</p>
+
+    @if (errorMessage()) {
+    <p class="message error">{{ errorMessage() }}</p>
+    } @if (summary(); as s) {
+    <section class="tiles" data-testid="dashboard-tiles">
+      <div class="tile"><strong>{{ s.activeOrderCount }}</strong><span>Active orders</span></div>
+      <div class="tile"><strong>{{ formatMoney(s.deliveredRevenue) }}</strong><span>Delivered revenue</span></div>
+      <div class="tile"><strong>{{ s.lowStock.length }}</strong><span>Low-stock ingredients</span></div>
+      <div class="tile"><strong>{{ s.plannedPrepBatches }}</strong><span>Planned prep batches</span></div>
+      <div class="tile"><strong>{{ s.menuItemCount }}</strong><span>Menu items</span></div>
+      <div class="tile"><strong>{{ s.completedPrepBatches }}</strong><span>Completed batches</span></div>
+    </section>
+
+    <section class="card plain">
+      <h3>Orders by status</h3>
+      <ul class="list-plain">
+        @for (status of statuses; track status) {
+        <li><span>{{ status }}</span><strong>{{ s.ordersByStatus[status] }}</strong></li>
+        }
+      </ul>
+    </section>
+
+    <section class="card plain">
+      <h3>Low stock</h3>
+      @if (s.lowStock.length === 0) {
+      <p class="muted">Everything is above its reorder level.</p>
+      } @else {
+      <ul class="list-plain">
+        @for (entry of s.lowStock; track entry.ingredientCode) {
+        <li class="shortage">
+          <span>{{ entry.ingredientName }}</span>
+          <span>{{ formatQuantity(entry.available) }} (reorder at {{ formatQuantity(entry.reorderLevel) }})</span>
+        </li>
+        }
+      </ul>
+      }
+    </section>
+    } @else if (!errorMessage()) {
+    <p class="empty-message">Loading dashboard...</p>
+    }
+
+    <section class="card plain stack">
+      <h3>Demo and data</h3>
+      <a [href]="demoVideoUrl" target="_blank" rel="noopener noreferrer" data-testid="demo-link">
+        Watch the demo video
+      </a>
+      <div class="btn-row">
+        <button type="button" class="btn secondary" (click)="resetDemoData()" data-testid="reset-data">
+          Reset demo data
+        </button>
+      </div>
+    </section>
+  </main>
+</ion-content>
+
+<ion-footer class="page-footer">
+  <ion-toolbar><app-nav /></ion-toolbar>
+</ion-footer>

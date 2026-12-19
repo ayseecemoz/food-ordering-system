@@ -1,29 +1,33 @@
+import { ValidationError } from '../errors/DomainError';
+import { Money } from '../value-objects/Money';
+import type { Quantity } from '../value-objects/Quantity';
 
-import { MenuItem } from "./MenuItem";
-import { Money } from "../value-objects/Money";
-import { Quantity } from "../value-objects/Quantity";
+import type { MenuItemKind } from './MenuItem';
+import { MenuItem } from './MenuItem';
+import type { MenuItemSnapshot } from './MenuItemSnapshot';
 
+/** A bundle of menu items sold together at a 15% discount. */
 export class ComboMenu extends MenuItem {
-  constructor(
-    code: string,
-    name: string,
-    category: string,
-    private readonly items: MenuItem[]
-  ) {
+  readonly kind: MenuItemKind = 'Combo';
+
+  private readonly items: MenuItem[];
+
+  constructor(code: string, name: string, category: string, items: MenuItem[]) {
     super(code, name, category);
 
     if (items.length < 2) {
-      throw new Error("A combo must contain at least two items");
+      throw new ValidationError('A combo must contain at least two items');
     }
 
     this.items = [...items];
   }
 
+  getItems(): MenuItem[] {
+    return [...this.items];
+  }
+
   price(): Money {
-    const total = this.items.reduce(
-      (sum, item) => sum.add(item.price()),
-      Money.create(0)
-    );
+    const total = this.items.reduce((sum, item) => sum.add(item.price()), Money.create(0));
 
     return total.multiply(0.85);
   }
@@ -44,5 +48,15 @@ export class ComboMenu extends MenuItem {
     }
 
     return result;
+  }
+
+  toSnapshot(): MenuItemSnapshot {
+    return {
+      kind: 'Combo',
+      code: this.code,
+      name: this.name,
+      category: this.category,
+      items: this.items.map((item) => item.toSnapshot()),
+    };
   }
 }

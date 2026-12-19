@@ -1,93 +1,150 @@
-
-<ion-header class="stock-header">
+<ion-header class="page-header">
   <ion-toolbar>
-    <div class="stock-brand">
+    <div class="page-brand">
       <div>
         <h1>lezzet durağı</h1>
         <p>Kitchen Management</p>
       </div>
-      <span class="stock-icon">📦</span>
+      <span aria-hidden="true">📦</span>
     </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="stock-content">
-  <main class="stock-container">
-    <section class="stock-welcome">
-      <span>INVENTORY MANAGEMENT</span>
-      <h2>Kitchen Stock</h2>
-      <p>Monitor your ingredients and available quantities.</p>
+<ion-content class="page-content">
+  <main class="page">
+    <span class="eyebrow">F2 · Kitchen stock</span>
+    <h2>Kitchen Stock</h2>
+    <p class="lead">Tap an ingredient to receive, use or count it and see its history.</p>
+
+    @if (isLoading()) {
+    <p class="empty-message">Loading kitchen stock...</p>
+    } @else { @if (errorMessage() && !selected()) {
+    <p class="message error">{{ errorMessage() }}</p>
+    }
+
+    <section class="tiles">
+      <div class="tile">
+        <strong>{{ stocks().length }}</strong>
+        <span>Ingredients</span>
+      </div>
+      <div class="tile">
+        <strong>{{ lowStockCount() }}</strong>
+        <span>Low stock</span>
+      </div>
     </section>
 
-    @if (isLoading) {
-      <p class="empty-message">Loading kitchen stock...</p>
-    } @else if (errorMessage) {
-      <p class="empty-message">{{ errorMessage }}</p>
-    } @else if (stocks.length === 0) {
-      <p class="empty-message">No stock records available.</p>
-    } @else {
-      <section class="stock-summary">
+    <div class="chips">
+      <button type="button" class="chip" [class.active]="!onlyLow()" (click)="onlyLow.set(false)">All</button>
+      <button type="button" class="chip" [class.active]="onlyLow()" (click)="onlyLow.set(true)">Low stock</button>
+    </div>
+
+    @if (visibleStocks().length === 0) {
+    <p class="empty-message">No stock records to show.</p>
+    } @for (stock of visibleStocks(); track stock.ingredient.code) {
+    <article
+      class="card clickable"
+      (click)="select(stock)"
+      (keydown.enter)="select(stock)"
+      tabindex="0"
+      role="button"
+      data-testid="stock-card"
+    >
+      <div class="row">
         <div>
-          <strong>{{ stocks.length }}</strong>
-          <span>Ingredients</span>
+          <span class="eyebrow">{{ stock.ingredient.code }}@if (stock.ingredient.prepared) { · prepared }</span>
+          <h3>{{ stock.ingredient.name }}</h3>
         </div>
-        <div>
-          <strong>{{ lowStockCount }}</strong>
-          <span>Low Stock</span>
-        </div>
-      </section>
-
-      <section class="stock-list">
-        @for (stock of stocks; track stock.ingredient.code) {
-          <article class="stock-card">
-            <div class="stock-card-top">
-              <div>
-                <span class="stock-code">{{ stock.ingredient.code }}</span>
-                <h3>{{ stock.ingredient.name }}</h3>
-              </div>
-
-              @if (isLowStock(stock)) {
-                <ion-badge class="stock-status low-stock">
-                  Low Stock
-                </ion-badge>
-              } @else {
-                <ion-badge class="stock-status">
-                  Available
-                </ion-badge>
-              }
-            </div>
-
-            <div class="stock-values">
-              <div>
-                <span>On Hand</span>
-                <strong>
-                  {{ stock.getOnHand().getAmount() }} {{ stock.ingredient.unit }}
-                </strong>
-              </div>
-
-              <div>
-                <span>Reserved</span>
-                <strong>
-                  {{ stock.getReserved().getAmount() }} {{ stock.ingredient.unit }}
-                </strong>
-              </div>
-
-              <div>
-                <span>Available</span>
-                <strong>
-                  {{ stock.getAvailable().getAmount() }} {{ stock.ingredient.unit }}
-                </strong>
-              </div>
-            </div>
-
-            <div class="reorder-info">
-              Reorder level:
-              {{ stock.ingredient.reorderLevel.getAmount() }}
-              {{ stock.ingredient.unit }}
-            </div>
-          </article>
+        @if (stock.isBelowReorderLevel()) {
+        <span class="badge low">Low stock</span>
+        } @else {
+        <span class="badge">Available</span>
         }
-      </section>
-    }
+      </div>
+      <div class="row muted" style="margin-top: 6px">
+        <span>On hand {{ formatQuantity(stock.getOnHand()) }}</span>
+        <span>Reserved {{ formatQuantity(stock.getReserved()) }}</span>
+        <span>Free {{ formatQuantity(stock.getAvailable()) }}</span>
+      </div>
+      <div class="muted">Reorder level {{ formatQuantity(stock.ingredient.reorderLevel) }}</div>
+    </article>
+    } }
   </main>
+
+  @if (selected(); as stock) {
+  <div class="sheet" (click)="closePanel()" (keydown.escape)="closePanel()" role="presentation">
+    <section
+      class="sheet-body"
+      (click)="$event.stopPropagation()"
+      (keydown)="$event.stopPropagation()"
+      role="dialog"
+      aria-label="Stock movements"
+      tabindex="-1"
+      data-testid="stock-panel"
+    >
+      <span class="eyebrow">{{ stock.ingredient.code }}</span>
+      <h2>{{ stock.ingredient.name }}</h2>
+      <p class="lead">
+        On hand {{ formatQuantity(stock.getOnHand()) }} · reserved {{ formatQuantity(stock.getReserved()) }} · free {{
+        formatQuantity(stock.getAvailable()) }}
+      </p>
+
+      @if (errorMessage()) {
+      <p class="message error" data-testid="stock-error">{{ errorMessage() }}</p>
+      } @if (successMessage()) {
+      <p class="message success">{{ successMessage() }}</p>
+      }
+
+      <div class="chips">
+        <button type="button" class="chip" [class.active]="action === 'receipt'" (click)="setAction('receipt')">
+          Receive
+        </button>
+        <button type="button" class="chip" [class.active]="action === 'usage'" (click)="setAction('usage')">Use</button>
+        <button type="button" class="chip" [class.active]="action === 'count'" (click)="setAction('count')">
+          Count
+        </button>
+      </div>
+
+      <div class="stack">
+        <label class="field">
+          @if (action === 'count') { Counted amount } @else { Amount } ({{ stock.ingredient.unit }})
+          <input type="number" min="0" step="1" [(ngModel)]="amount" name="amount" data-testid="stock-amount" />
+        </label>
+        <label class="field">
+          @if (action === 'receipt') { Note (optional) } @else { Reason (required) }
+          <input type="text" [(ngModel)]="reason" name="reason" data-testid="stock-reason" />
+        </label>
+        <div class="btn-row">
+          <button type="button" class="btn" (click)="submit()" data-testid="stock-submit">Save</button>
+          <button type="button" class="btn secondary" (click)="closePanel()">Close</button>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 22px">History</h3>
+      @if (history().length === 0) {
+      <p class="muted">No movements yet.</p>
+      } @else {
+      <ul class="list-plain" data-testid="stock-history">
+        @for (record of history(); track $index) {
+        <li>
+          <span>
+            {{ record.kind }} @if (record.reason) { <span class="muted"> · {{ record.reason }}</span> } <br /><span
+              class="muted"
+              >{{ formatDateTime(record.date) }}</span
+            >
+          </span>
+          <span style="text-align: right">
+            {{ formatSigned(record.delta) }} {{ stock.ingredient.unit }}<br />
+            <span class="muted">= {{ formatQuantity(record.resultingBalance) }}</span>
+          </span>
+        </li>
+        }
+      </ul>
+      }
+    </section>
+  </div>
+  }
 </ion-content>
+
+<ion-footer class="page-footer">
+  <ion-toolbar><app-nav /></ion-toolbar>
+</ion-footer>

@@ -1,15 +1,16 @@
+import { ValidationError } from '../errors/DomainError';
+
+/** Immutable amount of money, stored in kuruş to avoid floating point drift. */
 export class Money {
-  private constructor(
-    private readonly minorUnits: number
-  ) {}
+  private constructor(private readonly minorUnits: number) {}
 
   static create(amount: number): Money {
     if (!Number.isFinite(amount) || amount < 0) {
-      throw new Error("Invalid money amount");
+      throw new ValidationError('Invalid money amount');
     }
 
-    const kuruş = Math.floor(amount * 100 + 0.5);
-    return new Money(kuruş);
+    const kurus = Math.floor(amount * 100 + 0.5);
+    return new Money(kurus);
   }
 
   getAmount(): number {
@@ -22,7 +23,7 @@ export class Money {
 
   subtract(other: Money): Money {
     if (this.minorUnits < other.minorUnits) {
-      throw new Error("Insufficient money");
+      throw new ValidationError('Insufficient money');
     }
 
     return new Money(this.minorUnits - other.minorUnits);
@@ -30,15 +31,17 @@ export class Money {
 
   multiply(factor: number): Money {
     if (!Number.isFinite(factor) || factor < 0) {
-      throw new Error("Invalid multiplication factor");
+      throw new ValidationError('Invalid multiplication factor');
     }
 
-    return new Money(
-      Math.floor(this.minorUnits * factor + 0.5)
-    );
+    return new Money(Math.floor(this.minorUnits * factor + 0.5));
   }
 
   isLessThan(other: Money): boolean {
     return this.minorUnits < other.minorUnits;
+  }
+
+  equals(other: Money): boolean {
+    return this.minorUnits === other.minorUnits;
   }
 }

@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
+    // Optional: point to an already installed Chrome instead of Playwright's own.
+    ...(process.env['CHROME_PATH'] ? { launchOptions: { executablePath: process.env['CHROME_PATH'] } } : {}),
   },
   projects: [
     {

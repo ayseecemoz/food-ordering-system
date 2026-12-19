@@ -1,22 +1,30 @@
+import { InsufficientStockError, UnitMismatchError, ValidationError } from '../errors/DomainError';
 
-export type Unit = "g" | "ml" | "pcs";
+export type Unit = 'g' | 'ml' | 'pcs';
 
+const UNITS: readonly Unit[] = ['g', 'ml', 'pcs'];
+
+/** Immutable whole-number amount of an ingredient in a given unit. */
 export class Quantity {
   private constructor(
     private readonly amount: number,
-    private readonly unit: Unit
+    private readonly unit: Unit,
   ) {}
 
   static create(amount: number, unit: Unit): Quantity {
     if (!Number.isInteger(amount) || amount < 0) {
-      throw new Error("Invalid quantity amount");
+      throw new ValidationError('Invalid quantity amount');
     }
 
-    if (!["g", "ml", "pcs"].includes(unit)) {
-      throw new Error("Invalid quantity unit");
+    if (!UNITS.includes(unit)) {
+      throw new ValidationError('Invalid quantity unit');
     }
 
     return new Quantity(amount, unit);
+  }
+
+  static zero(unit: Unit): Quantity {
+    return Quantity.create(0, unit);
   }
 
   getAmount(): number {
@@ -27,9 +35,13 @@ export class Quantity {
     return this.unit;
   }
 
+  isZero(): boolean {
+    return this.amount === 0;
+  }
+
   add(other: Quantity): Quantity {
     if (this.unit !== other.unit) {
-      throw new Error("Unit mismatch");
+      throw new UnitMismatchError();
     }
 
     return Quantity.create(this.amount + other.amount, this.unit);
@@ -37,13 +49,21 @@ export class Quantity {
 
   subtract(other: Quantity): Quantity {
     if (this.unit !== other.unit) {
-      throw new Error("Unit mismatch");
+      throw new UnitMismatchError();
     }
 
     if (this.amount < other.amount) {
-      throw new Error("Insufficient quantity");
+      throw new InsufficientStockError('Insufficient quantity');
     }
 
     return Quantity.create(this.amount - other.amount, this.unit);
+  }
+
+  multiply(factor: number): Quantity {
+    if (!Number.isInteger(factor) || factor < 0) {
+      throw new ValidationError('Invalid multiplication factor');
+    }
+
+    return Quantity.create(this.amount * factor, this.unit);
   }
 }

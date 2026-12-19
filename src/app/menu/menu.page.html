@@ -1,0 +1,109 @@
+<ion-header class="page-header">
+  <ion-toolbar>
+    <div class="page-brand">
+      <div>
+        <h1>lezzet durağı</h1>
+        <p>A little taste of happiness</p>
+      </div>
+      <span aria-hidden="true">🍽️</span>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content">
+  <main class="page">
+    <span class="eyebrow">F1 · Menu</span>
+    <h2>Discover our menu</h2>
+    <p class="lead">Search the menu and tap a dish for price and ingredients.</p>
+
+    <label class="field" style="margin-bottom: 14px">
+      Search
+      <input
+        type="search"
+        placeholder="Name, code or category"
+        [ngModel]="query"
+        (ngModelChange)="onQueryChange($event)"
+        data-testid="menu-search"
+      />
+    </label>
+
+    <div class="chips">
+      <button type="button" class="chip" [class.active]="selectedCategory() === ''" (click)="chooseCategory('')">
+        All
+      </button>
+      @for (category of categories(); track category) {
+      <button
+        type="button"
+        class="chip"
+        [class.active]="selectedCategory() === category"
+        (click)="chooseCategory(category)"
+      >
+        {{ category }}
+      </button>
+      }
+    </div>
+
+    @if (isLoading()) {
+    <p class="empty-message">Loading menu...</p>
+    } @else if (errorMessage()) {
+    <p class="message error">{{ errorMessage() }}</p>
+    } @else if (items().length === 0) {
+    <p class="empty-message">No menu items match your search.</p>
+    } @else { @for (item of items(); track item.code) {
+    <article
+      class="card clickable"
+      [class.drink]="item.category === 'Beverage'"
+      (click)="open(item.code)"
+      (keydown.enter)="open(item.code)"
+      tabindex="0"
+      role="button"
+      data-testid="menu-card"
+    >
+      <div class="row">
+        <div>
+          <span class="eyebrow">{{ item.category }}</span>
+          <h3>{{ item.name }}</h3>
+          <span class="muted">{{ item.code }}</span>
+        </div>
+        <strong class="price">{{ formatMoney(item.price()) }}</strong>
+      </div>
+    </article>
+    } }
+  </main>
+
+  @if (detail(); as d) {
+  <div class="sheet" (click)="close()" (keydown.escape)="close()" role="presentation">
+    <section
+      class="sheet-body"
+      (click)="$event.stopPropagation()"
+      (keydown)="$event.stopPropagation()"
+      role="dialog"
+      aria-label="Menu item detail"
+      tabindex="-1"
+      data-testid="menu-detail"
+    >
+      <span class="eyebrow">{{ d.item.category }} · {{ d.item.code }}</span>
+      <h2>{{ d.item.name }}</h2>
+      <p class="price" style="font-size: 20px">{{ formatMoney(d.price) }}</p>
+
+      <h3>Ingredients per serving</h3>
+      <ul class="list-plain">
+        @for (line of d.ingredients; track line.ingredientCode) {
+        <li>
+          <span>{{ line.ingredientName }}</span>
+          <span>{{ formatQuantity(line.quantity) }}</span>
+        </li>
+        }
+      </ul>
+
+      <div class="btn-row" style="margin-top: 18px">
+        <button type="button" class="btn secondary" (click)="close()">Close</button>
+      </div>
+    </section>
+  </div>
+  }
+</ion-content>
+
+<ion-footer class="page-footer">
+  <ion-toolbar><app-nav /></ion-toolbar>
+</ion-footer>

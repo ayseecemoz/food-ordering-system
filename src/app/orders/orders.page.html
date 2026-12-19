@@ -1,0 +1,153 @@
+<ion-header class="page-header">
+  <ion-toolbar>
+    <div class="page-brand">
+      <div>
+        <h1>lezzet durağı</h1>
+        <p>Delivery orders</p>
+      </div>
+      <span aria-hidden="true">🛵</span>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content">
+  <main class="page">
+    <span class="eyebrow">F3 · Delivery orders</span>
+    <h2>New order</h2>
+    <p class="lead">Pick items, choose a campaign and place the order. Ingredients are reserved automatically.</p>
+
+    @if (errorMessage()) {
+    <p class="message error" data-testid="order-error">{{ errorMessage() }}</p>
+    } @if (successMessage()) {
+    <p class="message success" data-testid="order-success">{{ successMessage() }}</p>
+    } @if (isLoading()) {
+    <p class="empty-message">Loading...</p>
+    } @else {
+    <section class="card plain">
+      @for (item of menu(); track item.code) {
+      <div class="row" style="padding: 6px 0">
+        <div>
+          <strong>{{ item.name }}</strong><br />
+          <span class="muted">{{ formatMoney(item.price()) }}</span>
+        </div>
+        <div class="stepper">
+          <button type="button" (click)="change(item.code, -1)" [attr.aria-label]="'Remove one ' + item.name">−</button>
+          <span [attr.data-testid]="'qty-' + item.code">{{ quantityOf(item.code) }}</span>
+          <button type="button" (click)="change(item.code, 1)" [attr.aria-label]="'Add one ' + item.name">+</button>
+        </div>
+      </div>
+      }
+    </section>
+
+    <section class="card plain stack">
+      <label class="field">
+        Customer ID
+        <input
+          type="text"
+          [(ngModel)]="customerId"
+          name="customerId"
+          (ngModelChange)="updateQuote()"
+          data-testid="order-customer"
+        />
+      </label>
+      <label class="field">
+        Delivery address
+        <input type="text" [(ngModel)]="deliveryAddress" name="deliveryAddress" data-testid="order-address" />
+      </label>
+      <label class="field" style="grid-auto-flow: column; justify-content: start; align-items: center; gap: 10px">
+        <input type="checkbox" [(ngModel)]="isMember" name="isMember" (ngModelChange)="updateQuote()" />
+        Loyalty member
+      </label>
+      <label class="field">
+        Campaign
+        <select [(ngModel)]="campaignId" name="campaign" (ngModelChange)="updateQuote()" data-testid="order-campaign">
+          @for (option of campaigns; track option.id) {
+          <option [value]="option.id">{{ option.policy.name }}</option>
+          }
+        </select>
+      </label>
+    </section>
+
+    @if (quote(); as q) {
+    <section class="card" data-testid="order-quote">
+      <h3>Price</h3>
+      <ul class="list-plain">
+        <li><span>Subtotal</span><span>{{ formatMoney(q.subtotal) }}</span></li>
+        <li><span>Discount ({{ q.campaignName }})</span><span>−{{ formatMoney(q.discount) }}</span></li>
+        <li><strong>Total</strong><strong data-testid="order-total">{{ formatMoney(q.total) }}</strong></li>
+      </ul>
+
+      <h3 style="margin-top: 14px">Ingredients</h3>
+      <ul class="list-plain">
+        @for (check of q.ingredientChecks; track check.ingredientCode) {
+        <li [class.shortage]="!check.sufficient">
+          <span>{{ check.ingredientName }}</span>
+          <span>{{ formatQuantity(check.required) }} of {{ formatQuantity(check.available) }}</span>
+        </li>
+        }
+      </ul>
+
+      @if (!q.canPlace) {
+      <p class="shortage" style="margin-top: 8px">Not enough stock for this cart.</p>
+      }
+    </section>
+    }
+
+    <button
+      type="button"
+      class="btn"
+      style="width: 100%; margin-bottom: 26px"
+      [disabled]="cartLineCount() === 0 || (quote() && !quote()!.canPlace)"
+      (click)="place()"
+      data-testid="order-place"
+    >
+      Place order
+    </button>
+
+    <h2>Orders</h2>
+    @if (orders().length === 0) {
+    <p class="empty-message">No orders yet.</p>
+    } @for (order of orders(); track order.number) {
+    <article class="card" data-testid="order-card">
+      <div class="row">
+        <div>
+          <span class="eyebrow">{{ order.number }}</span>
+          <h3>{{ order.getCustomerId() }}</h3>
+          <span class="muted">{{ order.getDeliveryAddress() }}</span>
+        </div>
+        <span class="badge" [class]="'badge ' + order.getStatus()">{{ order.getStatus() }}</span>
+      </div>
+
+      <ul class="list-plain" style="margin-top: 8px">
+        @for (line of order.getLines(); track line.menuItem.code) {
+        <li>
+          <span>{{ line.getQuantity() }} × {{ line.menuItem.name }}</span
+          ><span>{{ formatMoney(line.getSubtotal()) }}</span>
+        </li>
+        }
+        <li>
+          <span>Discount ({{ order.getCampaignName() }})</span><span>−{{ formatMoney(order.getDiscount()) }}</span>
+        </li>
+        <li><strong>Total</strong><strong>{{ formatMoney(order.getTotal()) }}</strong></li>
+      </ul>
+
+      <p class="muted" style="margin: 8px 0">
+        @for (entry of order.getStatusHistory(); track $index) { {{ entry.status }} {{ formatDateTime(entry.date) }}@if
+        (!$last) { → } }
+      </p>
+
+      <div class="btn-row">
+        @if (nextStepLabel(order); as label) {
+        <button type="button" class="btn" (click)="advance(order)" data-testid="order-advance">{{ label }}</button>
+        } @if (canCancel(order)) {
+        <button type="button" class="btn danger" (click)="cancel(order)" data-testid="order-cancel">Cancel</button>
+        }
+      </div>
+    </article>
+    } }
+  </main>
+</ion-content>
+
+<ion-footer class="page-footer">
+  <ion-toolbar><app-nav /></ion-toolbar>
+</ion-footer>

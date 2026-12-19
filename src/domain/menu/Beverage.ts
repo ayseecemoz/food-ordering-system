@@ -1,30 +1,39 @@
+import type { Money } from '../value-objects/Money';
+import { Quantity } from '../value-objects/Quantity';
 
-import { MenuItem } from "./MenuItem";
-import { Money } from "../value-objects/Money";
-import { Quantity } from "../value-objects/Quantity";
-import { Recipe } from "./Recipe";
+import type { MenuItemKind } from './MenuItem';
+import { MenuItem } from './MenuItem';
+import type { MenuItemSnapshot } from './MenuItemSnapshot';
+import type { Recipe } from './Recipe';
 
-export type BeverageSize = "S" | "M" | "L";
+export type BeverageSize = 'S' | 'M' | 'L';
 
+/** A drink whose price and recipe scale with its cup size. */
 export class Beverage extends MenuItem {
+  readonly kind: MenuItemKind = 'Beverage';
+
   constructor(
     code: string,
     name: string,
     category: string,
     private readonly basePrice: Money,
     private readonly recipe: Recipe,
-    private readonly size: BeverageSize
+    private readonly size: BeverageSize,
   ) {
     super(code, name, category);
   }
 
+  getSize(): BeverageSize {
+    return this.size;
+  }
+
   private getMultiplier(): number {
     switch (this.size) {
-      case "S":
+      case 'S':
         return 0.75;
-      case "M":
-        return 1.00;
-      case "L":
+      case 'M':
+        return 1.0;
+      case 'L':
         return 1.25;
     }
   }
@@ -42,16 +51,23 @@ export class Beverage extends MenuItem {
     const result = new Map<string, Quantity>();
 
     for (const [code, quantity] of this.recipe.ingredientsNeeded()) {
-      const amount = this.roundHalfUp(
-        quantity.getAmount() * multiplier
-      );
+      const amount = this.roundHalfUp(quantity.getAmount() * multiplier);
 
-      result.set(
-        code,
-        Quantity.create(amount, quantity.getUnit())
-      );
+      result.set(code, Quantity.create(amount, quantity.getUnit()));
     }
 
     return result;
+  }
+
+  toSnapshot(): MenuItemSnapshot {
+    return {
+      kind: 'Beverage',
+      code: this.code,
+      name: this.name,
+      category: this.category,
+      basePrice: this.basePrice.getAmount(),
+      size: this.size,
+      recipe: this.recipe.toSnapshot(),
+    };
   }
 }

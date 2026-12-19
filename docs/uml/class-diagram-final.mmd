@@ -1,0 +1,170 @@
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "15px"}}}%%
+classDiagram
+direction TB
+
+class DomainError {
+  <<abstract>>
+}
+class ValidationError
+class UnitMismatchError
+class InsufficientStockError
+class InvalidStatusTransitionError
+class EntityNotFoundError
+DomainError <|-- ValidationError
+DomainError <|-- UnitMismatchError
+DomainError <|-- InsufficientStockError
+DomainError <|-- InvalidStatusTransitionError
+DomainError <|-- EntityNotFoundError
+
+class Clock {
+  <<interface>>
+  +now() Date
+}
+class SystemClock
+class FakeClock {
+  <<test>>
+  +advanceMinutes(n)
+}
+Clock <|.. SystemClock
+Clock <|.. FakeClock
+
+class Money {
+  -minorUnits: number
+  +create(amount)$ Money
+  +add(other) Money
+  +subtract(other) Money
+  +multiply(factor) Money
+}
+class Quantity {
+  -amount: number
+  -unit: Unit
+  +create(amount, unit)$ Quantity
+  +add(other) Quantity
+  +subtract(other) Quantity
+  +multiply(factor) Quantity
+}
+
+class MenuItem {
+  <<abstract>>
+  +code: string
+  +name: string
+  +category: string
+  +price()* Money
+  +ingredientsNeeded()* Map
+}
+class Dish
+class Beverage {
+  -size: BeverageSize
+}
+class ComboMenu {
+  -items: MenuItem[]
+}
+class Recipe {
+  -ingredients: Map
+}
+MenuItem <|-- Dish
+MenuItem <|-- Beverage
+MenuItem <|-- ComboMenu
+Dish *-- Recipe
+Beverage *-- Recipe
+ComboMenu o-- MenuItem : 2..*
+
+class CampaignPolicy {
+  <<interface>>
+  +name: string
+  +calculateDiscount(lineSubtotals, isMember) Money
+}
+class NoCampaign
+class MemberCampaign
+class PercentOffAboveThreshold
+CampaignPolicy <|.. NoCampaign
+CampaignPolicy <|.. MemberCampaign
+CampaignPolicy <|.. PercentOffAboveThreshold
+
+class TrackedDocument~TStatus~ {
+  <<abstract>>
+  +number: string
+  -currentStatus: TStatus
+  -statusHistory: StatusHistory[]
+  #transitionTo(next, allowedPrevious)
+  +getStatus() TStatus
+  +getStatusHistory() StatusHistory[]
+}
+class Order {
+  -customerId: string
+  -lines: OrderLine[]
+  +addItem(line)
+  +quote(campaign, isMember) OrderQuote
+  +place(campaign, isMember)
+  +startPreparing()
+  +sendOnTheWay()
+  +deliver()
+  +cancel()
+}
+class OrderLine {
+  -quantity: number
+  +getSubtotal() Money
+}
+class PrepBatch {
+  -batchCount: number
+  +complete()
+  +cancel()
+}
+class PrepRecipe {
+  -yieldPerBatch: Quantity
+  +requirementsFor(n) Map
+  +outputFor(n) Quantity
+}
+TrackedDocument <|-- Order
+TrackedDocument <|-- PrepBatch
+TrackedDocument ..> Clock : uses
+Order *-- "1..*" OrderLine : composition
+OrderLine --> MenuItem
+Order ..> CampaignPolicy : priced by
+PrepBatch --> PrepRecipe
+PrepRecipe *-- Recipe
+
+class Ingredient {
+  +code: string
+  +unit: Unit
+  +reorderLevel: Quantity
+  +prepared: boolean
+}
+class KitchenStock {
+  -onHand: Quantity
+  -reserved: Quantity
+  -history: StockRecord[]
+  +receipt(q)
+  +usage(q, reason)
+  +reserve(q)
+  +releaseReservation(q)
+  +consumeReserved(q)
+  +countAdjustment(q, reason)
+}
+class StockRecord {
+  +kind: StockRecordKind
+  +delta: number
+  +resultingBalance: Quantity
+}
+KitchenStock --> Ingredient
+KitchenStock *-- "0..*" StockRecord : composition
+KitchenStock ..> Clock : uses
+
+class Repository~T, Id~ {
+  <<interface>>
+  +findAll() T[]
+  +findById(id) T
+  +save(entity)
+  +delete(id)
+}
+class InMemoryRepository~T, Id~
+class BrowserStorageRepository~T, Id, S~
+class KeyValueStorage {
+  <<interface>>
+}
+Repository~T, Id~ <|.. InMemoryRepository
+Repository~T, Id~ <|.. BrowserStorageRepository
+BrowserStorageRepository --> KeyValueStorage
+MenuItem ..> Repository : stored in
+Order ..> Repository : stored in
+KitchenStock ..> Repository : stored in

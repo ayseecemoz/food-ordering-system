@@ -1,10 +1,6 @@
-import { Ingredient } from "../../domain/stock/Ingredients";
-import { KitchenStock } from "../../domain/stock/KitchenStock";
+import type { KitchenStock } from '../../domain/stock/KitchenStock';
 
-export interface KitchenStockRepository {
-  findAll(): Promise<KitchenStock[]>;
-  findByIngredient(
-    ingredient: Ingredient
-  ): Promise<KitchenStock | null>;
-  save(stock: KitchenStock): Promise<void>;
-}
+import type { Repository } from './Repository';
+
+/** Stocks are identified by the code of their ingredient (e.g. "I001"). */
+export type KitchenStockRepository = Repository<KitchenStock, string>;

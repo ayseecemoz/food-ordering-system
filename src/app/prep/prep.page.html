@@ -1,0 +1,103 @@
+<ion-header class="page-header">
+  <ion-toolbar>
+    <div class="page-brand">
+      <div>
+        <h1>lezzet durağı</h1>
+        <p>Kitchen preparation</p>
+      </div>
+      <span aria-hidden="true">🥣</span>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content">
+  <main class="page">
+    <span class="eyebrow">F4 · Prep batches</span>
+    <h2>Prep batches</h2>
+    <p class="lead">Make prepared ingredients (dough, sauce) from raw ones in bulk.</p>
+
+    @if (errorMessage()) {
+    <p class="message error" data-testid="prep-error">{{ errorMessage() }}</p>
+    } @if (successMessage()) {
+    <p class="message success" data-testid="prep-success">{{ successMessage() }}</p>
+    } @if (isLoading()) {
+    <p class="empty-message">Loading...</p>
+    } @else {
+    <section class="card plain stack">
+      <label class="field">
+        Prepared ingredient
+        <select [(ngModel)]="outputCode" name="outputCode" (ngModelChange)="updatePreview()" data-testid="prep-output">
+          @for (option of options(); track option.recipe.outputIngredientCode) {
+          <option [value]="option.recipe.outputIngredientCode">{{ option.outputName }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        Number of batches
+        <input
+          type="number"
+          min="1"
+          step="1"
+          [(ngModel)]="batchCount"
+          name="batchCount"
+          (ngModelChange)="updatePreview()"
+          data-testid="prep-count"
+        />
+      </label>
+
+      @if (preview(); as p) {
+      <div data-testid="prep-preview">
+        <h3>Makes {{ formatQuantity(p.output) }}</h3>
+        <ul class="list-plain">
+          @for (check of p.ingredientChecks; track check.ingredientCode) {
+          <li [class.shortage]="!check.sufficient">
+            <span>{{ check.ingredientName }}</span>
+            <span>{{ formatQuantity(check.required) }} of {{ formatQuantity(check.available) }}</span>
+          </li>
+          }
+        </ul>
+        @if (!p.canProduce) {
+        <p class="shortage">Not enough raw ingredients.</p>
+        }
+      </div>
+      }
+
+      <button
+        type="button"
+        class="btn"
+        [disabled]="!preview() || !preview()!.canProduce"
+        (click)="create()"
+        data-testid="prep-create"
+      >
+        Plan batch
+      </button>
+    </section>
+
+    <h2 style="margin-top: 26px">Batches</h2>
+    @if (batches().length === 0) {
+    <p class="empty-message">No batches yet.</p>
+    } @for (batch of batches(); track batch.number) {
+    <article class="card" data-testid="prep-card">
+      <div class="row">
+        <div>
+          <span class="eyebrow">{{ batch.number }}</span>
+          <h3>{{ batch.getBatchCount() }} × {{ outputName(batch) }}</h3>
+          <span class="muted">Yield {{ formatQuantity(batch.getOutput()) }} · {{ formatDateTime(batch.date) }}</span>
+        </div>
+        <span class="badge" [class]="'badge ' + batch.getStatus()">{{ batch.getStatus() }}</span>
+      </div>
+
+      @if (batch.getStatus() === 'Planned') {
+      <div class="btn-row" style="margin-top: 10px">
+        <button type="button" class="btn" (click)="complete(batch)" data-testid="prep-complete">Complete</button>
+        <button type="button" class="btn danger" (click)="cancel(batch)">Cancel</button>
+      </div>
+      }
+    </article>
+    } }
+  </main>
+</ion-content>
+
+<ion-footer class="page-footer">
+  <ion-toolbar><app-nav /></ion-toolbar>
+</ion-footer>
