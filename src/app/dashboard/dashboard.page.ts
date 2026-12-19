@@ -4,7 +4,6 @@ import { IonContent, IonFooter, IonHeader, IonToolbar } from '@ionic/angular';
 
 import type { DashboardSummary } from '../../application/use-cases/dashboard/GetDashboardSummary';
 import type { OrderStatus } from '../../domain/order/Order';
-import { DEMO_VIDEO_URL } from '../../environments/demo';
 import { resetAppData } from '../di/composeApp';
 import { APP_SERVICES, APP_STORAGE } from '../di/tokens';
 import { describeError, formatMoney, formatQuantity } from '../shared/format';
@@ -25,7 +24,6 @@ export class DashboardPage implements OnInit {
   readonly errorMessage = signal('');
 
   readonly statuses = STATUS_ORDER;
-  readonly demoVideoUrl = DEMO_VIDEO_URL;
 
   readonly formatMoney = formatMoney;
   readonly formatQuantity = formatQuantity;

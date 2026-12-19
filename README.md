@@ -4,9 +4,6 @@ Scenario: S3 — Food Ordering
 
 A food-delivery kitchen app built with **TypeScript, Ionic 9 and Angular** using object-oriented design and a four-layer architecture. A restaurant can browse its menu, track kitchen stock, take delivery orders that reserve ingredients, and cook prepared ingredients (dough, sauce) in batches. All data is saved in the browser and survives a page refresh.
 
-> **Demo video (max. 6 min):** https://youtu.be/REPLACE_WITH_DEMO_VIDEO_ID
-> The same link is shown on the app's Dashboard (`src/environments/demo.ts`).
-
 ## Features
 
 | Feature | What it does | Where |

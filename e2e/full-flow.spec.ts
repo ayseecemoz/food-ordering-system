@@ -77,8 +77,7 @@ test('F4: a prep batch turns raw ingredients into dough', async ({ page }) => {
   await expect(page.getByTestId('stock-history')).toContainText('Prep batch PB-0001');
 });
 
-test('F5: dashboard shows totals and the demo link', async ({ page }) => {
+test('F5: dashboard shows totals', async ({ page }) => {
   await page.goto('/dashboard');
   await expect(page.getByTestId('dashboard-tiles')).toContainText('Menu items');
-  await expect(page.getByTestId('demo-link')).toHaveAttribute('href', /^https?:\/\//);
 });
